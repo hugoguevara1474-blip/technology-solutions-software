@@ -9,6 +9,10 @@ const BRAND_CONFIG = {
   email: 'hugoguevara1474@gmail.com',
 };
 
+const isEn = () => window.TSS_LANG === 'en';
+const uiStr = () => (window.TSS_I18N && window.TSS_I18N.UI_STRINGS_EN) || {};
+const getServiceCatalog = () => (isEn() && window.TSS_I18N && window.TSS_I18N.SERVICE_CATALOG_EN) || SERVICE_CATALOG;
+
 const SERVICE_CATALOG = {
   web_saas: {
     label: 'Web, App Móvil / PWA o Cotizador a Medida',
@@ -248,6 +252,9 @@ function initTheme() {
       localStorage.setItem('tss_theme_v2', next);
     });
   }
+  document.addEventListener('tss:langchange', () => {
+    applyTheme(document.documentElement.getAttribute('data-theme') || 'dark');
+  });
 }
 
 function applyTheme(theme) {
@@ -255,12 +262,13 @@ function applyTheme(theme) {
   const icon = document.getElementById('themeIcon');
   const label = document.getElementById('themeLabel');
   if (icon && label) {
+    const en = isEn();
     if (theme === 'dark') {
       icon.textContent = '☀';
-      label.textContent = 'Claro';
+      label.textContent = en ? (uiStr().themeLight || 'Light') : 'Claro';
     } else {
       icon.textContent = '☾';
-      label.textContent = 'Oscuro';
+      label.textContent = en ? (uiStr().themeDark || 'Dark') : 'Oscuro';
     }
   }
 }
@@ -431,9 +439,12 @@ function initCockpit() {
   const tabs = document.querySelectorAll('.ctab');
   const body = document.getElementById('cockpitBody');
   if (!tabs.length || !body) return;
+  let activeKey = 'web';
 
   function render(key) {
-    const d = COCKPIT_DATA[key];
+    activeKey = key;
+    const src = (isEn() && window.TSS_I18N && window.TSS_I18N.COCKPIT_DATA_EN) || COCKPIT_DATA;
+    const d = src[key] || COCKPIT_DATA[key];
     if (!d) return;
     body.innerHTML = `
       <div class="cockpit-metric-row">
@@ -466,6 +477,8 @@ function initCockpit() {
       render(btn.dataset.ctab);
     });
   });
+
+  document.addEventListener('tss:langchange', () => render(activeKey));
 }
 
 /* ================= SOLUTIONS FILTER & SYNC ================= */
@@ -526,40 +539,50 @@ function initConfigurator() {
   }
 
   function buildBriefText() {
+    const cat = getServiceCatalog();
+    const en = isEn();
+    const s = uiStr();
     const ids = getSelectedIds();
-    const names = ids.map((id) => `- ${SERVICE_CATALOG[id]?.label || id}`);
-    const nm = (clientName.value || '').trim() || '[Tu nombre]';
+    const names = ids.map((id) => `- ${cat[id]?.label || id}`);
+    const nm = (clientName.value || '').trim() || (en ? s.briefNameFallback : '[Tu nombre]');
     const co = (clientCompany.value || '').trim();
     const notes = (clientNotes.value || '').trim();
 
     const lines = [
-      `Hola Hugo (${BRAND_CONFIG.studioName}), solicito diagnóstico técnico:`,
+      en ? s.briefHello(BRAND_CONFIG.studioName) : `Hola Hugo (${BRAND_CONFIG.studioName}), solicito diagnóstico técnico:`,
       '',
-      `• Nombre: ${nm}`,
-      ...(co ? [`• Empresa / Proyecto: ${co}`] : []),
-      `• Perfil: ${bizProfile.value}`,
-      `• Horizonte: ${timeline.value}`,
+      `• ${en ? s.briefName : 'Nombre'}: ${nm}`,
+      ...(co ? [`• ${en ? s.briefCompany : 'Empresa / Proyecto'}: ${co}`] : []),
+      `• ${en ? s.briefProfile : 'Perfil'}: ${bizProfile.value}`,
+      `• ${en ? s.briefTimeline : 'Horizonte'}: ${timeline.value}`,
       '',
-      'Módulos seleccionados:',
-      ...(names.length ? names : ['- (Pendiente de seleccionar)']),
-      ...(notes ? ['', `Objetivo / notas: ${notes}`] : []),
+      en ? s.briefModules : 'Módulos seleccionados:',
+      ...(names.length ? names : [en ? s.briefPending : '- (Pendiente de seleccionar)']),
+      ...(notes ? ['', `${en ? s.briefNotes : 'Objetivo / notas'}: ${notes}`] : []),
     ];
     return lines.join('\n');
   }
 
   function syncUI() {
+    const cat = getServiceCatalog();
+    const en = isEn();
+    const s = uiStr();
     const ids = getSelectedIds();
     const n = ids.length;
-    selectedCount.textContent = `${n} ${n === 1 ? 'módulo' : 'módulos'}`;
+    selectedCount.textContent = en
+      ? `${n} ${n === 1 ? s.moduleSing : s.modulePlur}`
+      : `${n} ${n === 1 ? 'módulo' : 'módulos'}`;
     const hubBadge = document.getElementById('hubConfigBadge');
-    if (hubBadge) hubBadge.textContent = `${n} sel.`;
+    if (hubBadge) hubBadge.textContent = `${n} ${en ? s.selShort : 'sel.'}`;
 
     // Sync solution cards & buttons
     addButtons.forEach((btn) => {
       const id = btn.dataset.addService;
       const isAdded = ids.includes(id);
       btn.classList.toggle('added', isAdded);
-      btn.querySelector('.add-lbl').textContent = isAdded ? '✓ Añadido' : '+ Añadir';
+      btn.querySelector('.add-lbl').textContent = isAdded
+        ? (en ? s.addedBtn : '✓ Añadido')
+        : (en ? s.addBtn : '+ Añadir');
       const card = btn.closest('.sol-card');
       if (card) card.classList.toggle('selected', isAdded);
     });
@@ -584,29 +607,34 @@ function initConfigurator() {
     }
 
     if (n === 0) {
-      summaryHeadline.textContent = 'Selecciona uno o más módulos';
-      summaryDesc.textContent = 'Al marcar las áreas que te interesan, te mostraremos el stack recomendado, los entregables incluidos y el brief listo para arrancar.';
-      summaryStack.innerHTML = '<span>Pendiente de selección</span>';
-      summaryDeliverables.innerHTML = [
+      summaryHeadline.textContent = en ? s.cfgEmptyTitle : 'Selecciona uno o más módulos';
+      summaryDesc.textContent = en
+        ? s.cfgEmptyDesc
+        : 'Al marcar las áreas que te interesan, te mostraremos el stack recomendado, los entregables incluidos y el brief listo para arrancar.';
+      summaryStack.innerHTML = `<span>${en ? s.cfgPendingStack : 'Pendiente de selección'}</span>`;
+      const emptyDelivs = en ? s.cfgEmptyDeliv : [
         'Sesión inicial de auditoría técnica sin compromiso',
         'Arquitectura modular documentada y propiedad del código',
         'Pruebas reales de punta a punta antes de pasar a producción',
-      ].map((d) => `<li>${d}</li>`).join('');
+      ];
+      summaryDeliverables.innerHTML = emptyDelivs.map((d) => `<li>${d}</li>`).join('');
     } else {
       summaryHeadline.textContent = n === 1
-        ? SERVICE_CATALOG[ids[0]].label
-        : `Ecosistema Integrado (${n} módulos)`;
-      summaryDesc.textContent = `Arquitectura preparada para ${bizProfile.value} con horizonte ${timeline.value.toLowerCase()}.`;
+        ? (cat[ids[0]]?.label || ids[0])
+        : (en ? s.cfgMultiTitle(n) : `Ecosistema Integrado (${n} módulos)`);
+      summaryDesc.textContent = en
+        ? s.cfgReadyDesc(bizProfile.value, timeline.value)
+        : `Arquitectura preparada para ${bizProfile.value} con horizonte ${timeline.value.toLowerCase()}.`;
 
       const stacks = new Set();
       const delivs = [];
       ids.forEach((id) => {
-        const item = SERVICE_CATALOG[id];
+        const item = cat[id];
         if (!item) return;
-        item.stack.forEach((s) => stacks.add(s));
+        item.stack.forEach((st) => stacks.add(st));
         item.deliverables.slice(0, n > 2 ? 1 : 2).forEach((d) => delivs.push(d));
       });
-      summaryStack.innerHTML = Array.from(stacks).slice(0, 8).map((s) => `<span>${s}</span>`).join('');
+      summaryStack.innerHTML = Array.from(stacks).slice(0, 8).map((st) => `<span>${st}</span>`).join('');
       summaryDeliverables.innerHTML = delivs.slice(0, 6).map((d) => `<li>${d}</li>`).join('');
     }
 
@@ -615,30 +643,32 @@ function initConfigurator() {
   }
 
   function validateForm() {
+    const en = isEn();
+    const s = uiStr();
     const ids = getSelectedIds();
     if (ids.length === 0) {
-      showAlert('Selecciona al menos un módulo o servicio para armar tu diagnóstico.');
+      showAlert(en ? s.alertNoMods : 'Selecciona al menos un módulo o servicio para armar tu diagnóstico.');
       return false;
     }
     if (!(clientName.value || '').trim()) {
-      showAlert('Indícanos tu nombre para personalizar la propuesta.');
+      showAlert(en ? s.alertNoName : 'Indícanos tu nombre para personalizar la propuesta.');
       clientName.focus();
       return false;
     }
     if (ids.includes('quant_software') && !quantAck.checked) {
-      showAlert('Confirma el aviso técnico-financiero (software a medida sin asesoramiento CNMV/MiFID II) antes de continuar.');
+      showAlert(en ? s.alertQuant : 'Confirma el aviso técnico-financiero (software a medida sin asesoramiento CNMV/MiFID II) antes de continuar.');
       return false;
     }
     if (ids.includes('b2b_engine') && b2bAck && !b2bAck.checked) {
-      showAlert('Confirma la cláusula de uso responsable B2B (RGPD / LOPDGDD art. 19 / LSSI-CE) antes de continuar.');
+      showAlert(en ? s.alertB2b : 'Confirma la cláusula de uso responsable B2B (RGPD / LOPDGDD art. 19 / LSSI-CE) antes de continuar.');
       return false;
     }
     if (ids.includes('cyber_audit') && cyberAck && !cyberAck.checked) {
-      showAlert('Confirma que la auditoría defensiva se solicitará únicamente sobre activos de tu titularidad con autorización escrita y NDA.');
+      showAlert(en ? s.alertCyber : 'Confirma que la auditoría defensiva se solicitará únicamente sobre activos de tu titularidad con autorización escrita y NDA.');
       return false;
     }
     if (!rgpdConsent.checked) {
-      showAlert('Debes aceptar expresamente la Política de Privacidad (RGPD) para enviarnos tu consulta.');
+      showAlert(en ? s.alertRgpd : 'Debes aceptar expresamente la Política de Privacidad (RGPD) para enviarnos tu consulta.');
       return false;
     }
     formAlert.classList.add('hidden');
@@ -663,7 +693,10 @@ function initConfigurator() {
       if (targetCb) {
         targetCb.checked = !targetCb.checked;
         syncUI();
-        showToast(targetCb.checked ? `Añadido: ${SERVICE_CATALOG[id].label}` : 'Módulo retirado de tu selección');
+        const lbl = getServiceCatalog()[id]?.label || id;
+        showToast(targetCb.checked
+          ? (isEn() ? uiStr().toastAdded(lbl) : `Añadido: ${lbl}`)
+          : (isEn() ? uiStr().toastRemoved : 'Módulo retirado de tu selección'));
       }
     });
   });
@@ -690,7 +723,8 @@ function initConfigurator() {
     if (targetCb) {
       targetCb.checked = true;
       syncUI();
-      showToast(`Añadido al proyecto: ${SERVICE_CATALOG[serviceId]?.label || serviceId}`);
+      const lbl = getServiceCatalog()[serviceId]?.label || serviceId;
+      showToast(isEn() ? uiStr().toastAddedCfg(lbl) : `Añadido al proyecto: ${lbl}`);
     }
     if (typeof window.switchHubTab === 'function') {
       window.switchHubTab('configurador', true);
@@ -702,27 +736,31 @@ function initConfigurator() {
     const text = buildBriefText();
     const url = `https://wa.me/${BRAND_CONFIG.whatsappNumber}?text=${encodeURIComponent(text)}`;
     window.open(url, '_blank', 'noopener,noreferrer');
-    showToast('Abriendo WhatsApp con tu brief técnico listo...');
+    showToast(isEn() ? uiStr().toastWa : 'Abriendo WhatsApp con tu brief técnico listo...');
   });
 
   document.getElementById('sendEmailBtn')?.addEventListener('click', () => {
     if (!validateForm()) return;
-    const subject = `Diagnóstico Técnico — ${BRAND_CONFIG.studioName} (${(clientName.value || '').trim()})`;
+    const nm = (clientName.value || '').trim();
+    const subject = isEn()
+      ? uiStr().emailSubject(BRAND_CONFIG.studioName, nm)
+      : `Diagnóstico Técnico — ${BRAND_CONFIG.studioName} (${nm})`;
     const body = buildBriefText();
     window.location.href = `mailto:${BRAND_CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    showToast('Preparando tu correo con el resumen del proyecto...');
+    showToast(isEn() ? uiStr().toastEmail : 'Preparando tu correo con el resumen del proyecto...');
   });
 
   document.getElementById('copyBriefBtn')?.addEventListener('click', async () => {
     const text = buildBriefText();
     try {
       await navigator.clipboard.writeText(text);
-      showToast('Resumen técnico copiado al portapapeles');
+      showToast(isEn() ? uiStr().toastCopied : 'Resumen técnico copiado al portapapeles');
     } catch (_) {
-      showToast('Selecciona y copia el texto desde la vista previa');
+      showToast(isEn() ? uiStr().toastCopyFallback : 'Selecciona y copia el texto desde la vista previa');
     }
   });
 
+  document.addEventListener('tss:langchange', syncUI);
   syncUI();
 }
 
@@ -746,6 +784,7 @@ function initLegalModal() {
     modal.classList.remove('hidden');
     document.body.style.overflow = 'hidden';
   }
+  window.openLegalModalTab = openModal;
 
   function closeModal() {
     modal.classList.add('hidden');
@@ -800,21 +839,28 @@ function initTechCards() {
 function initCyberDecode() {
   const el = document.getElementById('heroDecodeText');
   if (!el) return;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const phrases = [
+  const phrasesEs = [
     'máquina digital automatizada',
     'fábrica perpetua de clientes',
     'arquitectura IA operando 24/7',
     'ecosistema cloud a tu medida',
   ];
+  const getPhrases = () => (isEn() && window.TSS_I18N && window.TSS_I18N.DECODE_PHRASES_EN) || phrasesEs;
   const glyphs = '01abcdef23456789';
   let phraseIdx = 0;
+  let activeTimer = null;
 
   function scrambleTo(target) {
+    if (activeTimer) clearInterval(activeTimer);
+    if (reduced) {
+      el.textContent = target;
+      return;
+    }
     let frame = 0;
     const totalFrames = Math.max(24, target.length + 10);
-    const timer = setInterval(() => {
+    activeTimer = setInterval(() => {
       const reveal = Math.floor((frame / totalFrames) * target.length);
       let out = '';
       for (let i = 0; i < target.length; i++) {
@@ -830,18 +876,32 @@ function initCyberDecode() {
       el.textContent = out;
       frame++;
       if (frame > totalFrames) {
-        clearInterval(timer);
+        clearInterval(activeTimer);
+        activeTimer = null;
         el.textContent = target;
       }
     }, 28);
   }
 
-  // Subtle initial decode on load, then calm rotation every 5.2s
-  setTimeout(() => scrambleTo(phrases[0]), 220);
-  setInterval(() => {
-    phraseIdx = (phraseIdx + 1) % phrases.length;
-    scrambleTo(phrases[phraseIdx]);
-  }, 5400);
+  document.addEventListener('tss:langchange', () => {
+    const list = getPhrases();
+    const target = list[phraseIdx % list.length];
+    if (activeTimer) {
+      clearInterval(activeTimer);
+      activeTimer = null;
+    }
+    el.textContent = target;
+  });
+
+  // Subtle initial decode on load, then calm rotation every 5.4s
+  if (!reduced) {
+    setTimeout(() => scrambleTo(getPhrases()[phraseIdx]), 220);
+    setInterval(() => {
+      const list = getPhrases();
+      phraseIdx = (phraseIdx + 1) % list.length;
+      scrambleTo(list[phraseIdx]);
+    }, 5400);
+  }
 }
 
 /* ================= LIVE SCENE & IMAGE FULLSCREEN LIGHTBOX ================= */
@@ -966,7 +1026,9 @@ function initLiveQuantScene() {
         const activeCount = switches.filter((b) => b.classList.contains('on')).length;
         const name = btn.dataset.towerSwitch;
         const st = btn.classList.contains('on') ? 'ON' : 'PAUSA';
-        logEl.textContent = `[${st}] ${name} · ${activeCount}/${switches.length} activos`;
+        logEl.textContent = isEn()
+          ? uiStr().swLog(st, name, activeCount, switches.length)
+          : `[${st}] ${name} · ${activeCount}/${switches.length} activos`;
       });
     });
   }
@@ -1289,7 +1351,13 @@ function initCerebroShowcase() {
     },
   };
 
+  let curBandKey = 'alpha';
   let curBand = BANDS.alpha;
+  const getBandText = (key) => {
+    const base = BANDS[key] || BANDS.alpha;
+    const ov = isEn() && window.TSS_I18N && window.TSS_I18N.CEREBRO_BANDS_EN && window.TSS_I18N.CEREBRO_BANDS_EN[key];
+    return ov ? { ...base, ...ov } : base;
+  };
   const bandBtns = Array.from(document.querySelectorAll('#chBandPills .ch-band-btn'));
   const hzEl = document.getElementById('chSimHz');
   const descEl = document.getElementById('chSimDesc');
@@ -1332,7 +1400,8 @@ function initCerebroShowcase() {
       }
     }
     if (audioStateEl) {
-      audioStateEl.textContent = `SONANDO EN VIVO · ${curBand.carrierL} Hz / ${curBand.carrierR} Hz`;
+      const prefix = isEn() ? (uiStr().audioPlayingPrefix || 'PLAYING LIVE') : 'SONANDO EN VIVO';
+      audioStateEl.textContent = `${prefix} · ${curBand.carrierL} Hz / ${curBand.carrierR} Hz`;
     }
   }
 
@@ -1405,9 +1474,10 @@ function initCerebroShowcase() {
       audioBtn?.classList.add('playing');
       audioBtn?.setAttribute('aria-pressed', 'true');
       if (audioIcon) audioIcon.textContent = '🔇';
-      if (audioLbl) audioLbl.textContent = 'Silenciar sonido';
+      if (audioLbl) audioLbl.textContent = isEn() ? (uiStr().audioMute || 'Mute sound') : 'Silenciar sonido';
       if (audioStateEl) {
-        audioStateEl.textContent = `SONANDO EN VIVO · ${curBand.carrierL} Hz / ${curBand.carrierR} Hz`;
+        const prefix = isEn() ? (uiStr().audioPlayingPrefix || 'PLAYING LIVE') : 'SONANDO EN VIVO';
+        audioStateEl.textContent = `${prefix} · ${curBand.carrierL} Hz / ${curBand.carrierR} Hz`;
       }
     } catch (err) {
       if (audioStateEl) audioStateEl.textContent = 'No se pudo iniciar audio en este dispositivo';
@@ -1436,8 +1506,8 @@ function initCerebroShowcase() {
     audioBtn?.classList.remove('playing');
     audioBtn?.setAttribute('aria-pressed', 'false');
     if (audioIcon) audioIcon.textContent = '🔊';
-    if (audioLbl) audioLbl.textContent = 'Escuchar sonido real';
-    if (audioStateEl) audioStateEl.textContent = 'En pausa · Estéreo + pulso audible en altavoz';
+    if (audioLbl) audioLbl.textContent = isEn() ? (uiStr().audioPlay || 'Listen live sound') : 'Escuchar sonido real';
+    if (audioStateEl) audioStateEl.textContent = isEn() ? (uiStr().audioPaused || 'Paused · Stereo + audible speaker pulse') : 'En pausa · Estéreo + pulso audible en altavoz';
   }
 
   window.stopCerebroAudio = stopAudio;
@@ -1454,14 +1524,38 @@ function initCerebroShowcase() {
     }
   });
 
+  function syncCerebroLang() {
+    const bTxt = getBandText(curBandKey);
+    if (hzEl) hzEl.textContent = bTxt.hzLabel;
+    if (descEl) descEl.innerHTML = bTxt.desc;
+    if (audioLbl) {
+      audioLbl.textContent = isAudioPlaying
+        ? (isEn() ? (uiStr().audioMute || 'Mute sound') : 'Silenciar sonido')
+        : (isEn() ? (uiStr().audioPlay || 'Listen live sound') : 'Escuchar sonido real');
+    }
+    if (audioStateEl) {
+      if (isAudioPlaying) {
+        const prefix = isEn() ? (uiStr().audioPlayingPrefix || 'PLAYING LIVE') : 'SONANDO EN VIVO';
+        audioStateEl.textContent = `${prefix} · ${curBand.carrierL} Hz / ${curBand.carrierR} Hz`;
+      } else {
+        audioStateEl.textContent = isEn()
+          ? (uiStr().audioPaused || 'Paused · Stereo + audible speaker pulse')
+          : 'En pausa · Estéreo + pulso audible en altavoz';
+      }
+    }
+  }
+  document.addEventListener('tss:langchange', syncCerebroLang);
+
   bandBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const key = btn.dataset.band;
       if (!BANDS[key]) return;
+      curBandKey = key;
       curBand = BANDS[key];
       bandBtns.forEach((b) => b.classList.toggle('active', b === btn));
-      if (hzEl) hzEl.textContent = curBand.hzLabel;
-      if (descEl) descEl.innerHTML = curBand.desc;
+      const bTxt = getBandText(key);
+      if (hzEl) hzEl.textContent = bTxt.hzLabel;
+      if (descEl) descEl.innerHTML = bTxt.desc;
       applyBandAudio();
     });
   });
@@ -1531,7 +1625,7 @@ function initCerebroShowcase() {
     if (isAudioPlaying) {
       ctx.textAlign = 'center';
       ctx.fillStyle = '#34d399';
-      ctx.fillText('🔊 AUDIO ACTIVO', w / 2, 16);
+      ctx.fillText(isEn() ? (uiStr().audioCanvasLive || '🔊 AUDIO LIVE') : '🔊 AUDIO ACTIVO', w / 2, 16);
       ctx.textAlign = 'left';
     }
     ctx.fillStyle = curBand.colorB;
@@ -1542,11 +1636,13 @@ function initCerebroShowcase() {
   requestAnimationFrame(drawNeuro);
 }
 
-/* ================= DEEP-DIVE SYSTEM INSPECTOR MODAL (18 MODULES) ================= */
+/* ================= DEEP-DIVE SYSTEM INSPECTOR MODAL (22 MODULES) ================= */
 function initDeepDiveModal() {
   const modal = document.getElementById('deepDiveModal');
-  const items = window.DEEP_DIVE_ITEMS || [];
-  if (!modal || !items.length) return;
+  const getItems = () => (isEn() && Array.isArray(window.DEEP_DIVE_ITEMS_EN) && window.DEEP_DIVE_ITEMS_EN.length
+    ? window.DEEP_DIVE_ITEMS_EN
+    : (window.DEEP_DIVE_ITEMS || []));
+  if (!modal || !getItems().length) return;
 
   const closeBtn = document.getElementById('closeDeepDive');
   const metaEl = document.getElementById('ddMeta');
@@ -1606,6 +1702,7 @@ function initDeepDiveModal() {
   }
 
   function openByIndex(idx) {
+    const items = getItems();
     currentIdx = (idx + items.length) % items.length;
     const item = items[currentIdx];
     if (!item) return;
@@ -1625,7 +1722,7 @@ function initDeepDiveModal() {
       legalBox.classList.add('hidden');
     }
 
-    counterEl.textContent = `${currentIdx + 1} / ${items.length}`;
+    counterEl.textContent = `${currentIdx + 1} / ${getItems().length}`;
     renderGallery(item, 0);
     setInnerTab('how');
 
@@ -1642,7 +1739,7 @@ function initDeepDiveModal() {
     trigger.addEventListener('click', (e) => {
       e.stopPropagation();
       const targetId = trigger.dataset.deepDive;
-      const idx = items.findIndex((it) => it.id === targetId);
+      const idx = getItems().findIndex((it) => it.id === targetId);
       if (idx >= 0) openByIndex(idx);
     });
   });
@@ -1664,10 +1761,16 @@ function initDeepDiveModal() {
   zoomBtn?.addEventListener('click', zoomCurrent);
 
   addConfigBtn?.addEventListener('click', () => {
-    const item = items[currentIdx];
+    const item = getItems()[currentIdx];
     close();
     if (item && typeof window.selectServiceAndConfigure === 'function') {
       window.selectServiceAndConfigure(item.serviceKey);
+    }
+  });
+
+  document.addEventListener('tss:langchange', () => {
+    if (!modal.classList.contains('hidden')) {
+      openByIndex(currentIdx);
     }
   });
 
@@ -1747,21 +1850,28 @@ function initBotsTradingShowcase() {
 
   let curKey = 'aurum';
   let cur = BOTS.aurum;
+  const getBotView = (key) => {
+    const base = BOTS[key] || BOTS.aurum;
+    const ov = isEn() && window.TSS_I18N && window.TSS_I18N.BOTS_HUD_EN && window.TSS_I18N.BOTS_HUD_EN[key];
+    return ov ? { ...base, ...ov } : base;
+  };
 
   function selectBot(key) {
     if (!BOTS[key]) return;
     curKey = key;
     cur = BOTS[key];
+    const view = getBotView(key);
     triggers.forEach((el) => el.classList.toggle('active', el.dataset.botKey === key));
-    if (badgeEl) badgeEl.textContent = cur.badge;
-    if (metricsEl) metricsEl.innerHTML = cur.metrics;
-    if (descEl) descEl.innerHTML = cur.desc;
+    if (badgeEl) badgeEl.textContent = view.badge;
+    if (metricsEl) metricsEl.innerHTML = view.metrics;
+    if (descEl) descEl.innerHTML = view.desc;
     if (ddBtn) ddBtn.dataset.deepDive = cur.deepId;
   }
 
   triggers.forEach((el) => {
     el.addEventListener('click', () => selectBot(el.dataset.botKey));
   });
+  document.addEventListener('tss:langchange', () => selectBot(curKey));
 
   let t = 0;
   function drawHud() {
@@ -1853,10 +1963,12 @@ function initBotsTradingShowcase() {
     ctx.globalAlpha = 1;
 
     // Header label on stream
+    const streamView = getBotView(curKey);
+    const streamPrefix = isEn() ? (uiStr().hudStreamPrefix || 'TECHNICAL TELEMETRY') : 'TELEMETRÍA TÉCNICA';
     ctx.textAlign = 'left';
     ctx.fillStyle = cur.colorB;
     ctx.font = '600 9px "JetBrains Mono", monospace';
-    ctx.fillText(`TELEMETRÍA TÉCNICA · ${cur.sub}`, gx, 20);
+    ctx.fillText(`${streamPrefix} · ${streamView.sub}`, gx, 20);
     ctx.textAlign = 'right';
     ctx.fillStyle = '#34d399';
     ctx.fillText('● DEMO LIVE', w - 14, 20);
@@ -1884,4 +1996,16 @@ document.addEventListener('DOMContentLoaded', () => {
   initLegalModal();
   initImageLightbox();
   initDeepDiveModal();
+
+  // Bilingual ES / EN toggle + automatic browser language detection
+  const langBtn = document.getElementById('langToggle');
+  if (langBtn && typeof window.applyLanguage === 'function') {
+    langBtn.addEventListener('click', () => {
+      const next = window.TSS_LANG === 'en' ? 'es' : 'en';
+      window.applyLanguage(next, true);
+    });
+  }
+  if (typeof window.applyLanguage === 'function' && typeof window.detectInitialLang === 'function') {
+    window.applyLanguage(window.detectInitialLang(), false);
+  }
 });
