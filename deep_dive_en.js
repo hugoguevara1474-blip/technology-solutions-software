@@ -303,18 +303,18 @@ window.DEEP_DIVE_ITEMS_EN = [
     title: 'Commission Billing, Exportable B2B Vault & Talent Engine',
     serviceKey: 'control_tower',
     accent: 'emerald',
-    tagline: 'Financial and operational command module that computes commission payouts live, manages a segmented B2B account vault exportable via email, and runs dedicated HR/talent & partner acquisition pipelines.',
+    tagline: 'Financial and operational command module that computes commission settlements live, manages a segmented B2B account vault exportable via email, and runs dedicated HR/talent & partner acquisition pipelines.',
     gallery: [
       { src: 'assets/eco_b2b_engine.png', caption: 'B2B intelligence engine, segmented vault and active AI listening with live alerts.' },
       { src: 'assets/eco_tower_licenses.png', caption: 'Direct link with active licenses, billing cycles and automated commission splits.' }
     ],
     howItWorks: [
-      '<strong>Automated Commission Accounting:</strong> configurable percentage rates cross-check active clients, billing dates and metrics to calculate payouts automatically without manual spreadsheets.',
+      '<strong>Automated Commission Accounting:</strong> configurable percentage rates cross-check active clients, billing dates and metrics to calculate settlements automatically without manual spreadsheets.',
       '<strong>Exportable B2B Vault Planner:</strong> filter your corporate database by country, industry niche and exact volume, receiving a clean batch straight to your inbox in one click.',
       '<strong>HR Talent &amp; Niche Partner Engine:</strong> specialized workflows to source candidates/CVs, sales reps or partners backed by an «AI Ear» that flags interested replies.'
     ],
     modules: [
-      'Live billing table with cycles, adjustable commission rate and payout calculation',
+      'Live billing table with cycles, adjustable commission rate and settlement calculation',
       'Filterable B2B vault by country, niche &amp; volume with automatic email export',
       'HR Talent Engine (CVs), Niche B2B Recruiter and partner follow-up',
       'Connected alongside authorized NDA WAF/OSINT/Wi-Fi defensive checks'
