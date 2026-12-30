@@ -177,6 +177,8 @@ body.phase-ready-instant .contact-stage {
   height: 86px;
   object-fit: contain;
   display: block;
+  will-change: transform;
+  animation: logoSpin360 5.5s linear infinite;
 }
 
 .intro-terminal {
@@ -370,6 +372,8 @@ body.phase-ready .contact-stage {
   object-fit: contain;
   display: block;
   filter: drop-shadow(0 8px 20px rgba(0, 212, 255, 0.32));
+  will-change: transform;
+  animation: logoSpin360 11s linear infinite;
 }
 
 .brand-title {
@@ -545,6 +549,11 @@ body.phase-ready .contact-stage {
 }
 
 /* Animations */
+@keyframes logoSpin360 {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
 @keyframes spinCW {
   from { transform: rotate(0deg); }
   to { transform: rotate(360deg); }
