@@ -1,0 +1,793 @@
+/* ==========================================================================
+   TSS-Bot — Autonomous Interactive Cyber-Mascot for Technology Solutions & Software
+   100% isolated module | Dual-theme (dark & light) | Zero horizontal overflow
+   ========================================================================== */
+
+.tss-bot-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  pointer-events: none;
+  overflow: hidden;
+  contain: layout style;
+}
+
+.tss-bot-actor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 52px;
+  height: 60px;
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+  transform: translate3d(40px, 140px, 0);
+  transition: opacity 0.25s ease;
+}
+
+.tss-bot-actor.is-paused {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tss-bot-shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 34px;
+  height: 9px;
+  margin-left: -17px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(6, 182, 212, 0.5) 0%, rgba(2, 6, 23, 0.55) 55%, transparent 100%);
+  filter: blur(2px);
+  transform-origin: center center;
+  pointer-events: none;
+}
+
+[data-theme="light"] .tss-bot-shadow {
+  background: radial-gradient(ellipse at center, rgba(2, 132, 199, 0.34) 0%, rgba(15, 23, 42, 0.28) 60%, transparent 100%);
+}
+
+.tss-bot-body-wrap {
+  position: relative;
+  width: 52px;
+  height: 60px;
+  transform-origin: 50% 88%;
+  will-change: transform;
+  filter: drop-shadow(0 6px 14px rgba(6, 182, 212, 0.38));
+  transition: filter 0.25s ease;
+}
+
+[data-theme="light"] .tss-bot-body-wrap {
+  filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.24));
+}
+
+.tss-bot-actor:hover .tss-bot-body-wrap {
+  filter: drop-shadow(0 8px 18px rgba(34, 211, 238, 0.62));
+}
+
+.tss-bot-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Theme palette tokens for SVG parts */
+.tss-bot-svg .bot-shell {
+  fill: #0f1c34;
+  stroke: #38bdf8;
+  stroke-width: 1.75;
+}
+
+.tss-bot-svg .bot-shell-inner {
+  fill: #162848;
+}
+
+.tss-bot-svg .bot-visor {
+  fill: #030917;
+  stroke: #22d3ee;
+  stroke-width: 1.3;
+}
+
+.tss-bot-svg .bot-eye {
+  fill: #22d3ee;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  transform-origin: center;
+}
+
+.tss-bot-svg .bot-eye-stroke {
+  fill: none;
+  stroke: #22d3ee;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tss-bot-svg .bot-accent {
+  fill: #00ffbb;
+}
+
+.tss-bot-svg .bot-orb {
+  fill: #22d3ee;
+  animation: tssBotOrbPulse 1.8s ease-in-out infinite;
+}
+
+.tss-bot-svg .bot-arm {
+  fill: #132544;
+  stroke: #38bdf8;
+  stroke-width: 1.5;
+  transform-origin: center top;
+}
+
+.tss-bot-svg .bot-foot {
+  fill: #0c172c;
+  stroke: #38bdf8;
+  stroke-width: 1.5;
+}
+
+.tss-bot-svg .bot-jet {
+  fill: #22d3ee;
+  opacity: 0;
+  transform-origin: center top;
+}
+
+.tss-bot-svg .bot-scan-beam {
+  fill: url(#tssBotScanGrad);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Light theme crisp contrast adaptation */
+[data-theme="light"] .tss-bot-svg .bot-shell {
+  fill: #ffffff;
+  stroke: #0284c7;
+}
+
+[data-theme="light"] .tss-bot-svg .bot-shell-inner {
+  fill: #e0f2fe;
+}
+
+[data-theme="light"] .tss-bot-svg .bot-visor {
+  fill: #0f172a;
+  stroke: #0284c7;
+}
+
+[data-theme="light"] .tss-bot-svg .bot-arm {
+  fill: #f0f9ff;
+  stroke: #0284c7;
+}
+
+[data-theme="light"] .tss-bot-svg .bot-foot {
+  fill: #e0f2fe;
+  stroke: #0284c7;
+}
+
+[data-theme="light"] .tss-bot-svg .bot-orb {
+  fill: #0284c7;
+}
+
+/* Dynamic states */
+.tss-bot-actor.state-idle .tss-bot-body-wrap {
+  animation: tssBotBreathe 2.4s ease-in-out infinite;
+}
+
+.tss-bot-actor.state-walk .tss-bot-body-wrap {
+  animation: tssBotWalkBob 0.34s ease-in-out infinite;
+}
+
+.tss-bot-actor.state-walk .bot-arm-l {
+  animation: tssBotArmBalanceL 0.45s ease-in-out infinite alternate;
+}
+
+.tss-bot-actor.state-walk .bot-arm-r {
+  animation: tssBotArmBalanceR 0.45s ease-in-out infinite alternate;
+}
+
+.tss-bot-actor.state-jump .bot-jet {
+  opacity: 0.92;
+  animation: tssBotJetFlare 0.16s ease-in-out infinite alternate;
+}
+
+.tss-bot-actor.state-wave .bot-arm-r {
+  transform-origin: 41px 33px;
+  animation: tssBotWave 0.28s ease-in-out infinite alternate;
+}
+
+.tss-bot-actor.state-carry .bot-arm-l {
+  transform-origin: 11px 33px;
+  transform: rotate(125deg);
+}
+
+.tss-bot-actor.state-carry .bot-arm-r {
+  transform-origin: 41px 33px;
+  transform: rotate(-125deg);
+}
+
+.tss-bot-actor.state-polish .bot-arm-r {
+  transform-origin: 41px 33px;
+  animation: tssBotPolish 0.22s ease-in-out infinite alternate;
+}
+
+.tss-bot-actor.state-scan .bot-scan-beam {
+  opacity: 0.85;
+  animation: tssBotScanPulse 0.7s ease-in-out infinite alternate;
+}
+
+.tss-bot-actor.state-flip .tss-bot-body-wrap {
+  animation: tssBotBackflip 0.68s cubic-bezier(0.22, 1, 0.36, 1) 1;
+}
+
+.tss-bot-actor.state-sleep .tss-bot-body-wrap {
+  animation: tssBotSleepBob 3.2s ease-in-out infinite;
+}
+
+.tss-bot-actor.is-blinking .bot-eyes-normal {
+  transform: scaleY(0.12);
+  transform-origin: 26px 21px;
+}
+
+/* Eye expression visibility */
+.bot-eyes-happy,
+.bot-eyes-sleep,
+.bot-eyes-curious,
+.bot-eyes-excited {
+  display: none;
+}
+
+.tss-bot-actor[data-mood="happy"] .bot-eyes-normal { display: none; }
+.tss-bot-actor[data-mood="happy"] .bot-eyes-happy { display: block; }
+
+.tss-bot-actor[data-mood="sleep"] .bot-eyes-normal { display: none; }
+.tss-bot-actor[data-mood="sleep"] .bot-eyes-sleep { display: block; }
+
+.tss-bot-actor[data-mood="curious"] .bot-eyes-normal { display: none; }
+.tss-bot-actor[data-mood="curious"] .bot-eyes-curious { display: block; }
+
+.tss-bot-actor[data-mood="excited"] .bot-eyes-normal { display: none; }
+.tss-bot-actor[data-mood="excited"] .bot-eyes-excited { display: block; }
+
+/* Floating Zzz */
+.tss-bot-zzz {
+  position: absolute;
+  top: -12px;
+  right: -6px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  color: #38bdf8;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.tss-bot-actor.state-sleep .tss-bot-zzz {
+  animation: tssBotZzzFloat 2s ease-in-out infinite;
+}
+
+/* Speech bubble */
+.tss-bot-bubble {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 10px);
+  transform: translateX(-50%) translateY(6px) scale(0.92);
+  max-width: 215px;
+  width: max-content;
+  padding: 7px 11px;
+  border-radius: 12px;
+  background: rgba(6, 13, 28, 0.92);
+  border: 1px solid rgba(34, 211, 238, 0.55);
+  box-shadow: 0 10px 26px rgba(2, 6, 23, 0.58), 0 0 16px rgba(6, 182, 212, 0.22);
+  color: #f1f5f9;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: 0.01em;
+  white-space: normal;
+  text-align: center;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="light"] .tss-bot-bubble {
+  background: rgba(255, 255, 255, 0.96);
+  border-color: rgba(2, 132, 199, 0.45);
+  color: #0f172a;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
+}
+
+.tss-bot-bubble.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.tss-bot-bubble.align-left {
+  left: 0;
+  transform: translateX(0) translateY(6px) scale(0.92);
+}
+.tss-bot-bubble.align-left.is-visible {
+  transform: translateX(0) translateY(0) scale(1);
+}
+
+.tss-bot-bubble.align-right {
+  left: auto;
+  right: 0;
+  transform: translateX(0) translateY(6px) scale(0.92);
+}
+.tss-bot-bubble.align-right.is-visible {
+  transform: translateX(0) translateY(0) scale(1);
+}
+
+.tss-bot-bubble.place-below {
+  bottom: auto;
+  top: calc(100% + 10px);
+}
+
+/* Subtle hide button shown on hover / focus */
+.tss-bot-close {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+  background: rgba(4, 10, 24, 0.92);
+  color: #cbd5e1;
+  font-size: 12px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.18s ease, transform 0.18s ease, color 0.18s ease;
+  padding: 0;
+}
+
+[data-theme="light"] .tss-bot-close {
+  background: rgba(255, 255, 255, 0.96);
+  color: #334155;
+  border-color: rgba(2, 132, 199, 0.45);
+}
+
+.tss-bot-actor:hover .tss-bot-close,
+.tss-bot-actor.show-controls .tss-bot-close,
+.tss-bot-close:focus-visible {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.tss-bot-close:hover {
+  color: #22d3ee;
+  border-color: #22d3ee;
+}
+
+/* Minimized wake pill */
+.tss-bot-dock {
+  position: fixed;
+  left: 16px;
+  bottom: 18px;
+  z-index: 95;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(34, 211, 238, 0.48);
+  background: rgba(6, 13, 28, 0.88);
+  color: #e2e8f0;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 22px rgba(2, 6, 23, 0.46);
+  pointer-events: auto;
+  transition: transform 0.2s ease, opacity 0.2s ease, border-color 0.2s ease;
+}
+
+[data-theme="light"] .tss-bot-dock {
+  background: rgba(255, 255, 255, 0.94);
+  color: #0f172a;
+  border-color: rgba(2, 132, 199, 0.42);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+}
+
+.tss-bot-dock:hover {
+  transform: translateY(-2px);
+  border-color: #22d3ee;
+}
+
+.tss-bot-dock.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+}
+
+.tss-bot-dock-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00ffbb;
+  box-shadow: 0 0 8px #00ffbb;
+}
+
+/* Floating borrowed-word ghost */
+.tss-bot-word-ghost {
+  position: fixed;
+  margin: 0;
+  z-index: 94;
+  pointer-events: none;
+  white-space: nowrap;
+  will-change: transform, left, top;
+  text-shadow: 0 0 12px rgba(34, 211, 238, 0.55);
+  transition: left 0.45s cubic-bezier(0.22, 1, 0.36, 1), top 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.35s ease;
+}
+
+.tss-bot-word-origin-hidden {
+  visibility: hidden;
+}
+
+/* Aerodynamic jump trail (plasma orbs + micro code glyphs) */
+.tss-bot-trail-orb {
+  position: fixed;
+  width: 9px;
+  height: 9px;
+  margin-left: -4.5px;
+  margin-top: -4.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #e0ffff 0%, #22d3ee 55%, rgba(6, 182, 212, 0) 100%);
+  box-shadow: 0 0 12px rgba(34, 211, 238, 0.85);
+  pointer-events: none;
+  z-index: 94;
+  will-change: transform, opacity;
+  animation: tssBotTrailOrbFade 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tss-bot-trail-orb.is-emerald {
+  background: radial-gradient(circle, #ecfdf5 0%, #00ffbb 55%, rgba(16, 185, 129, 0) 100%);
+  box-shadow: 0 0 12px rgba(0, 255, 187, 0.85);
+}
+
+.tss-bot-trail-glyph {
+  position: fixed;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #22d3ee;
+  text-shadow: 0 0 9px rgba(34, 211, 238, 0.78);
+  pointer-events: none;
+  z-index: 94;
+  white-space: nowrap;
+  will-change: transform, opacity;
+  animation: tssBotTrailGlyphFade 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tss-bot-trail-glyph.is-emerald {
+  color: #00ffbb;
+  text-shadow: 0 0 9px rgba(0, 255, 187, 0.78);
+}
+
+[data-theme="light"] .tss-bot-trail-orb {
+  background: radial-gradient(circle, #bae6fd 0%, #0284c7 60%, rgba(2, 132, 199, 0) 100%);
+  box-shadow: 0 0 8px rgba(2, 132, 199, 0.55);
+}
+
+[data-theme="light"] .tss-bot-trail-orb.is-emerald {
+  background: radial-gradient(circle, #a7f3d0 0%, #059669 60%, rgba(5, 150, 105, 0) 100%);
+  box-shadow: 0 0 8px rgba(5, 150, 105, 0.55);
+}
+
+[data-theme="light"] .tss-bot-trail-glyph {
+  color: #0284c7;
+  text-shadow: 0 1px 6px rgba(2, 132, 199, 0.32);
+}
+
+[data-theme="light"] .tss-bot-trail-glyph.is-emerald {
+  color: #059669;
+  text-shadow: 0 1px 6px rgba(5, 150, 105, 0.32);
+}
+
+/* Interactive Quick-Guide Action Menu (opens on click/tap) */
+.tss-bot-menu {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 12px);
+  width: 224px;
+  padding: 10px;
+  border-radius: 14px;
+  background: rgba(6, 13, 28, 0.95);
+  border: 1px solid rgba(34, 211, 238, 0.58);
+  box-shadow: 0 16px 38px rgba(2, 6, 23, 0.72), 0 0 22px rgba(6, 182, 212, 0.24);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #f1f5f9;
+  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(8px) scale(0.94);
+  transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 96;
+}
+
+[data-theme="light"] .tss-bot-menu {
+  background: rgba(255, 255, 255, 0.97);
+  border-color: rgba(2, 132, 199, 0.48);
+  color: #0f172a;
+  box-shadow: 0 16px 34px rgba(15, 23, 42, 0.18);
+}
+
+.tss-bot-menu.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.tss-bot-menu.align-left {
+  left: 0;
+  transform: translateX(0) translateY(8px) scale(0.94);
+}
+.tss-bot-menu.align-left.is-open {
+  transform: translateX(0) translateY(0) scale(1);
+}
+
+.tss-bot-menu.align-right {
+  left: auto;
+  right: 0;
+  transform: translateX(0) translateY(8px) scale(0.94);
+}
+.tss-bot-menu.align-right.is-open {
+  transform: translateX(0) translateY(0) scale(1);
+}
+
+.tss-bot-menu.place-below {
+  bottom: auto;
+  top: calc(100% + 12px);
+}
+
+.tss-bot-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.tss-bot-menu-title {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #22d3ee;
+  text-transform: uppercase;
+}
+
+[data-theme="light"] .tss-bot-menu-title {
+  color: #0284c7;
+}
+
+.tss-bot-menu-x {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.tss-bot-menu-x:hover {
+  color: #22d3ee;
+  background: rgba(34, 211, 238, 0.12);
+}
+
+.tss-bot-menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tss-bot-menu-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  background: rgba(15, 28, 52, 0.72);
+  color: #f1f5f9;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+[data-theme="light"] .tss-bot-menu-btn {
+  background: rgba(241, 245, 249, 0.92);
+  border-color: rgba(2, 132, 199, 0.22);
+  color: #0f172a;
+}
+
+.tss-bot-menu-btn:hover {
+  transform: translateX(2px);
+  border-color: #22d3ee;
+  background: rgba(6, 182, 212, 0.18);
+}
+
+.tss-bot-menu-btn.is-wa {
+  border-color: rgba(16, 185, 129, 0.42);
+  background: rgba(16, 185, 129, 0.15);
+}
+
+.tss-bot-menu-btn.is-wa:hover {
+  border-color: #00ffbb;
+  background: rgba(16, 185, 129, 0.28);
+}
+
+.tss-bot-menu-foot {
+  margin-top: 7px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(56, 189, 248, 0.14);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tss-bot-menu-hide {
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.tss-bot-menu-hide:hover {
+  color: #22d3ee;
+}
+
+/* Neon sparkles for jump, polish, and click backflip */
+.tss-bot-spark {
+  position: fixed;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22d3ee;
+  box-shadow: 0 0 10px #22d3ee;
+  pointer-events: none;
+  z-index: 94;
+  animation: tssBotSparkFly 0.58s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.tss-bot-spark.is-emerald {
+  background: #00ffbb;
+  box-shadow: 0 0 10px #00ffbb;
+}
+
+@keyframes tssBotTrailOrbFade {
+  0% { opacity: 0.92; transform: translate(0, 0) scale(1.1); }
+  100% { opacity: 0; transform: translate(var(--tx, -8px), var(--ty, 6px)) scale(0.12); }
+}
+
+@keyframes tssBotTrailGlyphFade {
+  0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.95); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--tx, -10px)), calc(-50% + var(--ty, 8px))) scale(0.65); }
+}
+
+/* Keyframes */
+@keyframes tssBotOrbPulse {
+  0%, 100% { opacity: 0.78; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes tssBotBreathe {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  50% { transform: translateY(-3px) scale(1.02, 0.98); }
+}
+
+@keyframes tssBotWalkBob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-4px) rotate(3deg); }
+}
+
+@keyframes tssBotArmBalanceL {
+  0% { transform-origin: 11px 33px; transform: rotate(45deg); }
+  100% { transform-origin: 11px 33px; transform: rotate(68deg); }
+}
+
+@keyframes tssBotArmBalanceR {
+  0% { transform-origin: 41px 33px; transform: rotate(-68deg); }
+  100% { transform-origin: 41px 33px; transform: rotate(-45deg); }
+}
+
+@keyframes tssBotJetFlare {
+  0% { transform: scaleY(0.8); }
+  100% { transform: scaleY(1.32); }
+}
+
+@keyframes tssBotWave {
+  0% { transform: rotate(-115deg); }
+  100% { transform: rotate(-152deg); }
+}
+
+@keyframes tssBotPolish {
+  0% { transform: rotate(-45deg) translateX(-2px); }
+  100% { transform: rotate(-85deg) translateX(2px); }
+}
+
+@keyframes tssBotScanPulse {
+  0% { opacity: 0.45; }
+  100% { opacity: 0.92; }
+}
+
+@keyframes tssBotBackflip {
+  0% { transform: translateY(0) rotate(0deg) scale(1, 1); }
+  20% { transform: translateY(-28px) rotate(90deg) scale(0.95, 1.08); }
+  65% { transform: translateY(-36px) rotate(290deg) scale(1.04, 0.96); }
+  100% { transform: translateY(0) rotate(360deg) scale(1, 1); }
+}
+
+@keyframes tssBotSleepBob {
+  0%, 100% { transform: translateY(2px) scale(1.03, 0.96); }
+  50% { transform: translateY(0) scale(1, 1); }
+}
+
+@keyframes tssBotZzzFloat {
+  0% { opacity: 0; transform: translate(0, 4px) scale(0.8); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translate(9px, -14px) scale(1.15); }
+}
+
+@keyframes tssBotSparkFly {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx, 18px), var(--dy, -22px)) scale(0.15); }
+}
+
+/* Mobile sizing refinement */
+@media (max-width: 640px) {
+  .tss-bot-actor,
+  .tss-bot-body-wrap {
+    width: 44px;
+    height: 52px;
+  }
+
+  .tss-bot-bubble {
+    max-width: 178px;
+    font-size: 11px;
+    padding: 6px 9px;
+  }
+
+  .tss-bot-close {
+    width: 22px;
+    height: 22px;
+  }
+}
+
+/* Accessibility: Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .tss-bot-actor.state-idle .tss-bot-body-wrap,
+  .tss-bot-svg .bot-orb {
+    animation: none !important;
+  }
+}
