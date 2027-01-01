@@ -6,7 +6,7 @@ const BRAND_CONFIG = {
   studioName: 'Technology Solutions & Software',
   founder: 'Hugo Giovanni Guevara Rosales',
   whatsappNumber: '34604889057',
-  email: 'hugoguevara1474@gmail.com',
+  email: 'info@technologysolutionssoftware.com',
 };
 
 const isEn = () => window.TSS_LANG === 'en';

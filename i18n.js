@@ -829,7 +829,7 @@ window.TSS_I18N.BLOCKS_EN = {
   ],
   contactCards: [
     ['DIRECT WHATSAPP', '+34 604 88 90 57', 'Fast reply · Europe / Global'],
-    ['EMAIL', 'hugoguevara1474@gmail.com', 'B2B proposals &amp; technical specs'],
+    ['EMAIL', 'info@technologysolutionssoftware.com', 'B2B proposals &amp; technical specs'],
     ['MQL5 PROFILE', 'GiovanniGuevara', 'MetaTrader 5 algorithmic engineering'],
     ['TELEGRAM COMMUNITY', 'Official Channel', 'Updates, engineering &amp; live builds'],
   ],
@@ -839,7 +839,7 @@ window.TSS_I18N.BLOCKS_EN = {
       <ul>
         <li><strong>Project / Brand:</strong> Technology Solutions &amp; Software — Hugo Giovanni Guevara Rosales</li>
         <li><strong>Region:</strong> Spain / European Union (global remote engineering)</li>
-        <li><strong>Contact Email:</strong> hugoguevara1474@gmail.com</li>
+        <li><strong>Contact Email:</strong> info@technologysolutionssoftware.com</li>
         <li><strong>Phone / WhatsApp:</strong> +34 604 88 90 57</li>
         <li><strong>Activity:</strong> Custom software engineering, web &amp; PWA development, AI automation and cloud infrastructure. Full billing details are provided directly in formal quotes and service agreements.</li>
       </ul>
@@ -848,10 +848,10 @@ window.TSS_I18N.BLOCKS_EN = {
       <p><strong>Responsible B2B Outreach:</strong> Any B2B outreach or document workflow runs under exclusive client control; the operating company is responsible for valid legal basis (GDPR / LSSI-CE) and opt-out mechanisms.</p>
       <p><strong>Authorized Defensive Cybersecurity:</strong> Security audits and hardening (including Kali Linux environments) are executed <em>exclusively</em> on assets owned by the requesting client under prior written authorization, Rules of Engagement and NDA.</p>`,
     privacidad: `<h4>Privacy Policy (EU GDPR 2016/679)</h4>
-      <p><strong>Controller:</strong> Hugo Giovanni Guevara Rosales (Technology Solutions &amp; Software) — <a href="mailto:hugoguevara1474@gmail.com">hugoguevara1474@gmail.com</a>.</p>
+      <p><strong>Controller:</strong> Hugo Giovanni Guevara Rosales (Technology Solutions &amp; Software) — <a href="mailto:info@technologysolutionssoftware.com">info@technologysolutionssoftware.com</a>.</p>
       <p><strong>Purpose:</strong> Handle technical inquiry requests, prepare custom architecture proposals and reply to communications explicitly initiated by you.</p>
       <p><strong>Legal Basis:</strong> Your explicit voluntary consent by checking the consent box prior to sending your brief.</p>
-      <p><strong>Retention &amp; Rights:</strong> Data is kept only as long as required to respond or execute a project and is never sold. Exercise your GDPR rights (access, rectification, erasure, objection, portability) anytime via <strong>hugoguevara1474@gmail.com</strong>.</p>`,
+      <p><strong>Retention &amp; Rights:</strong> Data is kept only as long as required to respond or execute a project and is never sold. Exercise your GDPR rights (access, rectification, erasure, objection, portability) anytime via <strong>info@technologysolutionssoftware.com</strong>.</p>`,
     cookies: `<h4>Cookie Policy</h4>
       <p>This website uses <strong>zero advertising cookies, zero invasive analytics and zero third-party trackers</strong>.</p>
       <p>It only uses strictly necessary browser <code>localStorage</code> to remember your visual theme (dark/light) and language preference (ES/EN).</p>`,
